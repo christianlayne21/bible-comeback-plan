@@ -255,7 +255,7 @@ async function handleEmailSubmit() {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        api_key: 9577836,
+        api_key: "rgRkrn8ysl9J_yZVloSs4w",
         email: email,
         fields: {
           biggest_obstacle: answers.biggestObstacle,
