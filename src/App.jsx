@@ -248,6 +248,27 @@ export default function BibleComebackPlan() {
   const [emailSubmitted, setEmailSubmitted] = useState(false);
   const [shameIndex, setShameIndex] = useState(0);
   const [copied, setCopied] = useState(false);
+async function handleEmailSubmit() {
+  if (!email) return;
+  try {
+    await fetch("https://api.convertkit.com/v3/forms/9577836/subscribe", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        api_key: 9577836,
+        email: email,
+        fields: {
+          biggest_obstacle: answers.biggestObstacle,
+          interest: answers.interest,
+          how_long: answers.howLong
+        }
+      })
+    });
+    setEmailSubmitted(true);
+  } catch (error) {
+    setEmailSubmitted(true);
+  }
+}
   const [planGenerated, setPlanGenerated] = useState(false);
 
   const currentQuestion = questions[step];
@@ -562,7 +583,7 @@ For the next 7 days: Don't optimize. Obey the plan.
                       value={email}
                       onChange={e => setEmail(e.target.value)}
                     />
-                    <button className="btn-primary" onClick={() => { if (email) setEmailSubmitted(true); }}>
+                    <button className="btn-primary" onClick={handleEmailSubmit}>
                       Send My Plan
                     </button>
                   </div>
