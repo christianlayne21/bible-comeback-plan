@@ -244,27 +244,8 @@ function getCapacityLabel(capacity) {
 export default function BibleComebackPlan() {
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState({});
-  const [email, setEmail] = useState("");
-  const [emailSubmitted, setEmailSubmitted] = useState(false);
   const [shameIndex, setShameIndex] = useState(0);
   const [copied, setCopied] = useState(false);
-async function handleEmailSubmit() {
-  if (!email) return;
-  try {
-    await fetch("https://api.convertkit.com/v3/forms/9577836/subscribe", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        api_key: "rgRkrn8ysl9J_yZVloSs4w",
-        email: email,
-        tags: [answers.biggestObstacle, answers.interest, answers.howLong]
-      })
-    });
-    setEmailSubmitted(true);
-  } catch (error) {
-    setEmailSubmitted(true);
-  }
-}
   const [planGenerated, setPlanGenerated] = useState(false);
 
   const currentQuestion = questions[step];
@@ -384,12 +365,6 @@ For the next 7 days: Don't optimize. Obey the plan.
           .btn-primary:hover { background: #d4b87a; }
           .btn-secondary { background: transparent; color: #c8a96e; font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 500; padding: 13px 24px; border-radius: 8px; border: 1px solid #c8a96e55; cursor: pointer; transition: all 0.2s; }
           .btn-secondary:hover { background: #c8a96e12; }
-          .email-row { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
-          .email-input { flex: 1; min-width: 200px; background: #16191f; border: 1px solid #2a2d38; color: #e8e4d9; font-family: 'Inter', sans-serif; font-size: 14px; padding: 12px 16px; border-radius: 8px; outline: none; }
-          .email-input:focus { border-color: #c8a96e55; }
-          .email-input::placeholder { color: #4a4a5a; }
-          .email-submitted { font-family: 'Inter', sans-serif; font-size: 14px; color: #c8a96e; margin-top: 12px; }
-          .divider { border: none; border-top: 1px solid #1e2128; margin: 8px 0; }
           @media (max-width: 480px) {
             .plan-container { padding: 24px 16px 60px; }
             .card, .card-gold { padding: 18px; }
@@ -562,38 +537,6 @@ For the next 7 days: Don't optimize. Obey the plan.
               I don't feel like reading today — help →
             </button>
             <div className="shame-response">"{SHAME_OVERRIDES[shameIndex]}"</div>
-          </div>
-
-          {/* Save Your Plan */}
-          <div className="section">
-            <div className="section-label">Save Your Plan</div>
-            <div className="card">
-              {!emailSubmitted ? (
-                <>
-                  <p style={{fontFamily:"'Inter',sans-serif",fontSize:"14px",color:"#8a8a9a",lineHeight:"1.6",marginBottom:"4px"}}>Get your plan sent to your inbox — plus weekly help staying consistent.</p>
-                  <div className="email-row">
-                    <input
-                      className="email-input"
-                      type="email"
-                      placeholder="your@email.com"
-                      value={email}
-                      onChange={e => setEmail(e.target.value)}
-                    />
-                    <button className="btn-primary" onClick={handleEmailSubmit}>
-                      Send My Plan
-                    </button>
-                  </div>
-                </>
-              ) : (
-                <p className="email-submitted">✓ Your plan is on its way. Check your inbox.</p>
-              )}
-              <hr className="divider" style={{margin:"16px 0"}} />
-              <div className="action-btns" style={{justifyContent:"flex-start",marginTop:"0"}}>
-                <button className="btn-secondary" onClick={handleCopy}>
-                  {copied ? "✓ Copied" : "Copy Plan to Clipboard"}
-                </button>
-              </div>
-            </div>
           </div>
 
           {/* Closing */}
