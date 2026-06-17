@@ -257,11 +257,7 @@ async function handleEmailSubmit() {
       body: JSON.stringify({
         api_key: "rgRkrn8ysl9J_yZVloSs4w",
         email: email,
-        fields: {
-          biggest_obstacle: answers.biggestObstacle,
-          interest: answers.interest,
-          how_long: answers.howLong
-        }
+        tags: [answers.biggestObstacle, answers.interest, answers.howLong]
       })
     });
     setEmailSubmitted(true);
