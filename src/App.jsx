@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+
+const STORAGE_KEY = "bcp_v1";
 
 const TRANSLATIONS = {
   "simple": { name: "NLT", reason: "It reads like a conversation, not a lecture. That's exactly what you need right now." },
@@ -241,16 +243,34 @@ function getCapacityLabel(capacity) {
   return labels[capacity] || "one verse";
 }
 
+function saveState(answers, planGenerated, step) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ answers, planGenerated, step }));
+  } catch(e) {}
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch(e) {}
+  return null;
+}
+
 export default function BibleComebackPlan() {
-  const [step, setStep] = useState(0);
-  const [answers, setAnswers] = useState({});
+  const saved = loadState();
+  const [step, setStep] = useState(saved?.step || 0);
+  const [answers, setAnswers] = useState(saved?.answers || {});
   const [shameIndex, setShameIndex] = useState(0);
-  const [copied, setCopied] = useState(false);
-  const [planGenerated, setPlanGenerated] = useState(false);
+  const [planGenerated, setPlanGenerated] = useState(saved?.planGenerated || false);
 
   const currentQuestion = questions[step];
   const totalSteps = questions.length;
   const isLastQuestion = step === totalSteps - 1;
+
+  useEffect(() => {
+    saveState(answers, planGenerated, step);
+  }, [answers, planGenerated, step]);
 
   function handleAnswer(value) {
     const newAnswers = { ...answers, [currentQuestion.id]: value };
@@ -270,32 +290,12 @@ export default function BibleComebackPlan() {
     setShameIndex((shameIndex + 1) % SHAME_OVERRIDES.length);
   }
 
-  function handleCopy() {
-    const plan = generatePlanText();
-    navigator.clipboard.writeText(plan).then(() => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    });
-  }
-
-  function generatePlanText() {
-    const translation = TRANSLATIONS[answers.readingStyle];
-    const book = BOOKS[answers.interest];
-    const window = READING_WINDOW_LABELS[answers.readingWindow];
-    const capacity = getCapacityLabel(answers.readingCapacity);
-    return `MY BIBLE COMEBACK PLAN
-———————————————
-Translation: ${translation?.name || "NLT"}
-Book: ${book?.name || "Gospel of John"}
-Starting verse: ${book?.start || "John 1:1"}
-My anchor: ${window}
-My phone rule: Out of the room — not silenced, not face-down. Out.
-Normal day: Read ${capacity} ${window}
-Hard day: One verse. Same spot. Still counts.
-My miss-a-day rule: Never miss twice. Day two is non-negotiable.
-For the next 7 days: Don't optimize. Obey the plan.
-
-"I'm not recreating who I was. I'm starting something new. Today is day one."`;
+  function handleReset() {
+    try { localStorage.removeItem(STORAGE_KEY); } catch(e) {}
+    setStep(0);
+    setAnswers({});
+    setPlanGenerated(false);
+    setShameIndex(0);
   }
 
   if (planGenerated) {
@@ -360,11 +360,8 @@ For the next 7 days: Don't optimize. Obey the plan.
           .closing-card { background: #0d0f14; border: 1px solid #2a2d38; border-radius: 12px; padding: 32px; text-align: center; margin-top: 40px; }
           .closing-quote { font-family: 'Playfair Display', serif; font-size: clamp(18px, 3vw, 22px); font-style: italic; color: #c8a96e; line-height: 1.5; margin-bottom: 8px; }
           .closing-sub { font-family: 'Inter', sans-serif; font-size: 13px; color: #5a5a6a; }
-          .action-btns { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; justify-content: center; }
-          .btn-primary { background: #c8a96e; color: #0f1117; font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 600; padding: 13px 24px; border-radius: 8px; border: none; cursor: pointer; transition: all 0.2s; }
-          .btn-primary:hover { background: #d4b87a; }
-          .btn-secondary { background: transparent; color: #c8a96e; font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 500; padding: 13px 24px; border-radius: 8px; border: 1px solid #c8a96e55; cursor: pointer; transition: all 0.2s; }
-          .btn-secondary:hover { background: #c8a96e12; }
+          .reset-btn { background: none; border: none; color: #3a3a4a; font-family: 'Inter', sans-serif; font-size: 12px; cursor: pointer; margin-top: 24px; padding: 8px 0; text-decoration: underline; display: block; margin-left: auto; margin-right: auto; }
+          .reset-btn:hover { color: #8a8a9a; }
           @media (max-width: 480px) {
             .plan-container { padding: 24px 16px 60px; }
             .card, .card-gold { padding: 18px; }
@@ -379,7 +376,6 @@ For the next 7 days: Don't optimize. Obey the plan.
             <p className="plan-subtitle">Built for exactly where you are right now.</p>
           </div>
 
-          {/* Shame Statement */}
           <div className="section">
             <div className="section-label">Before You Begin</div>
             <div className="card-gold">
@@ -387,7 +383,6 @@ For the next 7 days: Don't optimize. Obey the plan.
             </div>
           </div>
 
-          {/* Phone Warning */}
           <div className="section">
             <div className="section-label">Your Phone Situation</div>
             <div className="card">
@@ -395,7 +390,6 @@ For the next 7 days: Don't optimize. Obey the plan.
             </div>
           </div>
 
-          {/* Translation */}
           <div className="section">
             <div className="section-label">Your Translation</div>
             <div className="card">
@@ -404,7 +398,6 @@ For the next 7 days: Don't optimize. Obey the plan.
             </div>
           </div>
 
-          {/* Starting Book */}
           <div className="section">
             <div className="section-label">Where to Start</div>
             <div className="card">
@@ -414,7 +407,6 @@ For the next 7 days: Don't optimize. Obey the plan.
             </div>
           </div>
 
-          {/* Daily System */}
           <div className="section">
             <div className="section-label">Your Daily System</div>
             <div className="card">
@@ -441,7 +433,6 @@ For the next 7 days: Don't optimize. Obey the plan.
             </div>
           </div>
 
-          {/* Failure-Proof Version */}
           <div className="section">
             <div className="section-label">Failure-Proof Mode</div>
             <div className="card">
@@ -458,7 +449,6 @@ For the next 7 days: Don't optimize. Obey the plan.
             </div>
           </div>
 
-          {/* 7 Day Plan */}
           <div className="section">
             <div className="section-label">Your 7-Day Micro-Plan</div>
             <div className="card">
@@ -476,7 +466,6 @@ For the next 7 days: Don't optimize. Obey the plan.
             </div>
           </div>
 
-          {/* Miss-a-Day Rule */}
           <div className="section">
             <div className="section-label">Your Miss-a-Day Rule</div>
             <div className="card">
@@ -497,7 +486,6 @@ For the next 7 days: Don't optimize. Obey the plan.
             </div>
           </div>
 
-          {/* Success Metric */}
           <div className="section">
             <div className="section-label">Your Success Metric This Week</div>
             <div className="card">
@@ -505,7 +493,6 @@ For the next 7 days: Don't optimize. Obey the plan.
             </div>
           </div>
 
-          {/* Start Tonight */}
           <div className="section">
             <div className="tonight-box">
               <div className="tonight-title">Start Tonight — Not Tomorrow</div>
@@ -530,7 +517,6 @@ For the next 7 days: Don't optimize. Obey the plan.
             </div>
           </div>
 
-          {/* Shame Override Button */}
           <div className="section">
             <div className="section-label">When You Don't Feel Like It</div>
             <button className="shame-btn" onClick={nextShameOverride}>
@@ -539,17 +525,17 @@ For the next 7 days: Don't optimize. Obey the plan.
             <div className="shame-response">"{SHAME_OVERRIDES[shameIndex]}"</div>
           </div>
 
-          {/* Closing */}
           <div className="closing-card">
             <p className="closing-quote">"I'm not recreating who I was.<br />I'm starting something new.<br />Today is day one."</p>
             <p className="closing-sub" style={{marginTop:"16px"}}>Change is a direction, not a destination.</p>
           </div>
+
+          <button className="reset-btn" onClick={handleReset}>Start over with new answers</button>
         </div>
       </div>
     );
   }
 
-  // Quiz UI
   const progress = ((step) / totalSteps) * 100;
 
   return (
